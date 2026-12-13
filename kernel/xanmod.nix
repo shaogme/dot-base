@@ -5,6 +5,8 @@ let
   sources = import ./xanmod/npins;
   xanmodPkgs = import sources.nixpkgs {
     system = pkgs.stdenv.hostPlatform.system;
+    # Inherit the caller's package policy (for example allowUnfree for NVIDIA).
+    config = pkgs.config or { };
   };
   xanmodKernelPackages = xanmodPkgs.linuxKernel.packages.linux_xanmod_latest.extend (
     _final: prev: {
