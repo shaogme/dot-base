@@ -9,6 +9,7 @@ let
         base = {
           enable = true;
           auth.root.authorizedKeys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... dummy@test" ];
+          app.web.nginx.email = "test@example.com";
           memory.mode = "aggressive";
           dns.smartdns.mode = "china";
           proxy = {
