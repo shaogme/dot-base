@@ -32,6 +32,5 @@ in
           (import ./hardware/default.nix argsWithLib)
         ];
       };
-    kernel-xanmod = ./kernel/xanmod.nix;
   };
 }

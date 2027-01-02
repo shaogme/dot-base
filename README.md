@@ -1,10 +1,10 @@
 # Dot Base
 
-Dot Base 是一个基于 NixOS Flake 的模块化、高性能服务器基础配置框架。它旨在为个人服务器和 VPS 提供开箱即用的优化方案，涵盖了从内核调优、内存管理到自动化运维及常用应用部署的全方位需求。
+Dot Base 是一个基于 NixOS Flake 的模块化服务器基础配置框架。它旨在为个人服务器和 VPS 提供开箱即用的基础环境、内存管理、自动化运维及常用应用部署。
 
 ## 核心特性
 
-- **极致性能优化**：内置 XanMod 最新内核，集成 BBRv3 网络拥塞控制算法，并针对高吞吐网络进行系统级参数调优。
+- **系统基础优化**：提供内存与网络相关的通用系统配置；内核发行版由独立扩展模块管理。
 - **智能内存管理**：提供多种内存优化模式（Aggressive/Balanced/Conservative），完美适配从 512MB 到大内存的各类 VPS。
 - **自动化运维**：支持基于 Git 的配置自动同步与系统自动升级，内置定期垃圾回收（GC）和存储空间优化。
 - **全自动 Web 服务**：Nginx 原生集成 ACME 证书申请，支持 HTTP/3 (QUIC)，简化反向代理配置。
@@ -33,9 +33,6 @@ Dot Base 是一个基于 NixOS Flake 的模块化、高性能服务器基础配�
 │   ├── graphics/         # 桌面环境显卡驱动与硬件加速 (AMD/NVIDIA)
 │   ├── network/          # 单网卡/多网卡与静态 IP 配置
 │   └── default.nix
-└── kernel/               # 内核选择
-    ├── xanmod.nix        # XanMod 内核与 BBRv3 调优
-    └── xanmod/npins/     # 独立锁定 XanMod 使用的 nixos-unstable nixpkgs
 ```
 
 ## 模块详解
@@ -92,11 +89,7 @@ Dot Base 是一个基于 NixOS Flake 的模块化、高性能服务器基础配�
     - **`recommend`**: 自定义规则匹配（生成 `/etc/tuned/recommend.conf`）。
     - **`settings`**: TuneD 主守护进程配置（生成 `/etc/tuned/tuned-main.conf`）。
 
-### 2. 内核调优 (`kernel`)
-
-- **`base.kernel.xanmod`**: 默认启用。切换至由 `kernel/xanmod/npins` 独立锁定的 nixos-unstable XanMod 内核，开启 BBRv3，优化 TCP 窗口、缓冲区及文件描述符限制。
-
-### 3. 应用服务 (`app`)
+### 2. 应用服务 (`app`)
 
 - **Nginx (`base.app.web.nginx`)**: 自动处理端口开放、SSL 证书申请及续期，一键开启 HTTP/3。
 - **Hysteria (`base.app.proxy.hysteria`)**: 完整的容器化部署方案，支持端口跳跃（Port Hopping）和自动证书分发。
@@ -105,7 +98,7 @@ Dot Base 是一个基于 NixOS Flake 的模块化、高性能服务器基础配�
 - **v2rayA (`base.app.proxy.v2raya`)**: v2rayA 代理客户端与路由管理面板，支持 Nginx 反代与透明代理。
 - **Web 应用**: 提供 OpenList、Vaultwarden 的一键反代接入，通过 `nginx = { enable = true; domain = "..."; }` 快速配置反向代理与证书。
 
-### 4. 硬件、显卡与网络适配 (`hardware`)
+### 3. 硬件、显卡与网络适配 (`hardware`)
 
 - **`base.hardware.network`**: 统一网络配置抽象模块，支持 `systemd-networkd`（默认）、`networkmanager` 及 `scripted`（NixOS 传统脚本模式）三大后端。支持多网卡的 DHCP、静态 IPv4/IPv6、自定义路由、MAC 地址克隆、MTU 设置以及针对特定后端的属性扩展（如 NetworkManager keyfile profiles 与 systemd-networkd linkConfig/networkConfig）。启用后会默认禁用 Facter 自动 DHCP，避免其生成的 networkd 配置覆盖显式接口配置。
 - **`base.hardware.graphics`**: 统一图形驱动与硬件加速抽象模块，基于**拓扑驱动架构 (Topology-Driven)** 设计，完美支持单显卡与多显卡混合协同：
@@ -127,7 +120,7 @@ Dot Base 是一个基于 NixOS Flake 的模块化、高性能服务器基础配�
 
 ## 快速开始
 
-Dot Base 的系统配置通常使用调用方提供的 `nixpkgs`，便于集成到不同 NixOS 项目。XanMod 内核是独立锁定的例外：它从 `kernel/xanmod/npins` 加载，以免内核版本随各主机的 nixpkgs pin 漂移。
+Dot Base 的系统配置通常使用调用方提供的 `nixpkgs`，便于集成到不同 NixOS 项目。
 
 ### 示例 1: VPS / 服务器环境
 
@@ -147,9 +140,6 @@ Dot Base 的系统配置通常使用调用方提供的 `nixpkgs`，便于集成�
       modules = [
         # 引入基础模块
         dot-base.nixosModules.default
-        # 引入可选的 XanMod 内核优化
-        dot-base.nixosModules.kernel-xanmod
-        
         ({ ... }: {
           base.enable = true;
           base.performance.tuning.profile = "vps"; # 针对 VPS 虚拟化环境调优
